@@ -1,5 +1,7 @@
 import React from 'react';
-import { Gem, Phone, Mail, MapPin, Shield, AlertTriangle, Heart } from 'lucide-react';
+import { Phone, Mail, MapPin, Shield, AlertTriangle, Heart } from 'lucide-react';
+
+const LOGO_URL = 'https://customer-assets.emergentagent.com/job_humara-pandit/artifacts/zuqvly06_hplogo.png';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -12,14 +14,15 @@ const Footer = () => {
           {/* Brand */}
           <div className="md:col-span-2">
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center">
-                <Gem className="w-5 h-5 text-[#232323]" />
-              </div>
-              <span className="font-semibold text-xl">Humara Pandit</span>
+              <img 
+                src={LOGO_URL} 
+                alt="Humara Pandit" 
+                className="h-12 w-auto brightness-0 invert"
+              />
             </div>
             <p className="text-white/70 body-small mb-6 max-w-sm">
-              India ka trusted faith-tech platform jo authentic gemstone remedies 
-              provide karta hai through verified astrologers aur temple-charged stones.
+              India's trusted faith-tech platform providing authentic gemstone remedies 
+              through verified astrologers and temple-charged stones.
             </p>
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2 text-white/70">
@@ -93,9 +96,9 @@ const Footer = () => {
                   <h5 className="font-semibold text-sm mb-2">Spiritual & Karmic Disclaimer</h5>
                   <p className="text-white/60 text-xs leading-relaxed">
                     Gemstone remedies are based on Vedic astrology principles. Results vary 
-                    based on individual karma aur planetary positions. Hum koi medical ya 
-                    financial advice nahi dete. Gemstones spiritual tools hain, guaranteed 
-                    results ka claim nahi karte.
+                    based on individual karma and planetary positions. We do not provide medical or 
+                    financial advice. Gemstones are spiritual tools and we do not claim guaranteed 
+                    results.
                   </p>
                 </div>
               </div>
@@ -108,9 +111,9 @@ const Footer = () => {
                 <div>
                   <h5 className="font-semibold text-sm mb-2">Anti-Fraud Warning</h5>
                   <p className="text-white/60 text-xs leading-relaxed">
-                    Sirf official Humara Pandit website se hi book karein. Fake accounts 
-                    aur unauthorized sellers se bachein. Payment sirf official channels 
-                    pe karein. Certificate ke bina koi bhi stone authentic nahi hai.
+                    Only book through the official Humara Pandit website. Beware of fake accounts 
+                    and unauthorized sellers. Make payments only through official channels. 
+                    No stone is authentic without a certificate.
                   </p>
                 </div>
               </div>
@@ -121,8 +124,8 @@ const Footer = () => {
           <div className="mt-6 text-center">
             <p className="text-white/60 text-xs">
               <span className="font-semibold text-white/80">Refund Policy:</span> Consultation 
-              cancel kar sakte hain 24 hours pehle with full refund. Stone order ke baad 
-              cancellation possible nahi hai kyunki har stone specifically energize hoke aata hai.
+              can be cancelled 24 hours before with full refund. Cancellation is not possible 
+              after stone order because each stone is specifically energized before delivery.
             </p>
           </div>
         </div>

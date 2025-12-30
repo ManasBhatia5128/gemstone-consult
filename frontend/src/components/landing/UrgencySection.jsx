@@ -27,7 +27,7 @@ const UrgencySection = () => {
   useEffect(() => {
     const slotTimer = setInterval(() => {
       setSlotsLeft((prev) => (prev > 5 ? prev - 1 : prev));
-    }, 45000); // Decrease every 45 seconds
+    }, 45000);
 
     return () => clearInterval(slotTimer);
   }, []);

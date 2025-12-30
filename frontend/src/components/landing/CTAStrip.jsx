@@ -17,8 +17,8 @@ const CTAStrip = () => {
             Ready to Transform Your Life?
           </h2>
           <p className="body-medium text-white/70 mb-8">
-            Ab der mat karo. Sirf ₹251 mein apna exact gemstone remedy jaano 
-            aur life mein positive changes lao.
+            Don't wait any longer. Find your exact gemstone remedy for just ₹251 
+            and bring positive changes to your life.
           </p>
           <button
             onClick={scrollToBooking}
