@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import axios from 'axios';
-import { Gem, User, Calendar, Clock, MapPin, Phone, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
+import { Gem, User, Calendar, Clock, MapPin, Phone, Loader2, CheckCircle, AlertCircle, CreditCard } from 'lucide-react';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
+const RAZORPAY_KEY_ID = process.env.REACT_APP_RAZORPAY_KEY_ID;
 
 const BookingForm = () => {
   const [formData, setFormData] = useState({
@@ -15,16 +16,111 @@ const BookingForm = () => {
     problem: '',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState(null);
   const [bookingId, setBookingId] = useState(null);
+  const [paymentId, setPaymentId] = useState(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    // Clear error when user starts typing
     if (error) setError(null);
   };
+
+  // Load Razorpay script
+  const loadRazorpayScript = useCallback(() => {
+    return new Promise((resolve) => {
+      if (window.Razorpay) {
+        resolve(true);
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  }, []);
+
+  // Handle payment
+  const handlePayment = useCallback(async (bookingData) => {
+    setIsProcessingPayment(true);
+    
+    try {
+      // Load Razorpay script
+      const scriptLoaded = await loadRazorpayScript();
+      if (!scriptLoaded) {
+        throw new Error('Failed to load Razorpay. Please refresh and try again.');
+      }
+
+      // Create payment order
+      const orderResponse = await axios.post(`${API}/payments/create-order`, {
+        booking_id: bookingData.id,
+        name: bookingData.name,
+        phone: bookingData.phone,
+        email: null
+      });
+
+      const orderData = orderResponse.data;
+
+      // Configure Razorpay options
+      const options = {
+        key: RAZORPAY_KEY_ID,
+        amount: orderData.amount,
+        currency: orderData.currency,
+        name: 'Humara Pandit',
+        description: 'Gemstone Consultation Fee',
+        order_id: orderData.order_id,
+        prefill: {
+          name: orderData.prefill.name,
+          contact: orderData.prefill.contact,
+          email: orderData.prefill.email
+        },
+        notes: {
+          booking_id: bookingData.id
+        },
+        theme: {
+          color: '#232323'
+        },
+        handler: async function (response) {
+          try {
+            // Verify payment on backend
+            const verifyResponse = await axios.post(`${API}/payments/verify`, {
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              booking_id: bookingData.id
+            });
+
+            if (verifyResponse.data.success) {
+              setPaymentId(response.razorpay_payment_id);
+              setIsSubmitted(true);
+            }
+          } catch (err) {
+            console.error('Payment verification error:', err);
+            setError('Payment verification failed. Please contact support with your payment ID.');
+          }
+          setIsProcessingPayment(false);
+        },
+        modal: {
+          ondismiss: function () {
+            setIsProcessingPayment(false);
+            setError('Payment was cancelled. Your booking is saved. You can complete payment later.');
+          }
+        }
+      };
+
+      // Open Razorpay checkout
+      const razorpay = new window.Razorpay(options);
+      razorpay.open();
+
+    } catch (err) {
+      console.error('Payment error:', err);
+      setError(err.response?.data?.detail || err.message || 'Payment initialization failed. Please try again.');
+      setIsProcessingPayment(false);
+    }
+  }, [loadRazorpayScript]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -42,30 +138,23 @@ const BookingForm = () => {
         problem: formData.problem || null,
       };
 
-      // Send to backend
+      // Create booking first
       const response = await axios.post(`${API}/bookings`, bookingData);
+      const createdBooking = response.data;
       
-      setBookingId(response.data.id);
-      setIsSubmitted(true);
+      setBookingId(createdBooking.id);
+      setIsSubmitting(false);
       
-      // Reset form after 10 seconds
-      setTimeout(() => {
-        setIsSubmitted(false);
-        setBookingId(null);
-        setFormData({
-          name: '',
-          phone: '',
-          birthDate: '',
-          birthTime: '',
-          birthPlace: '',
-          problem: '',
-        });
-      }, 10000);
+      // Initiate payment
+      await handlePayment({
+        id: createdBooking.id,
+        name: formData.name,
+        phone: formData.phone
+      });
       
     } catch (err) {
       console.error('Booking error:', err);
       if (err.response?.data?.detail) {
-        // Handle validation errors
         if (Array.isArray(err.response.data.detail)) {
           const messages = err.response.data.detail.map(e => e.msg).join(', ');
           setError(messages);
@@ -75,7 +164,6 @@ const BookingForm = () => {
       } else {
         setError('Booking failed. Please try again or contact support.');
       }
-    } finally {
       setIsSubmitting(false);
     }
   };
@@ -90,12 +178,12 @@ const BookingForm = () => {
                 <CheckCircle className="w-10 h-10 text-[#232323]" />
               </div>
               <h3 className="heading-2 text-[#232323] mb-4">
-                Booking Successful!
+                Payment Successful!
               </h3>
               <p className="body-medium text-[#353535] mb-6">
-                Aapki consultation request receive ho gayi hai. Humari team aapko 
+                Aapka payment receive ho gaya hai. Humari team aapko 
                 <span className="font-semibold"> 30 minutes ke andar</span> call karegi 
-                appointment confirm karne ke liye.
+                consultation schedule karne ke liye.
               </p>
               {bookingId && (
                 <div className="bg-[#E4EDF8] rounded-xl p-4 border border-[#768597]/30 mb-4">
@@ -103,9 +191,15 @@ const BookingForm = () => {
                   <p className="font-mono text-sm text-[#232323]">{bookingId}</p>
                 </div>
               )}
+              {paymentId && (
+                <div className="bg-[#b8d1ba]/30 rounded-xl p-4 border border-[#b8d1ba] mb-4">
+                  <p className="caption text-[#4a7c59] mb-1">Payment ID</p>
+                  <p className="font-mono text-sm text-[#232323]">{paymentId}</p>
+                </div>
+              )}
               <div className="bg-[#FFF9F2] rounded-xl p-4 border border-[#E9E1E1]">
                 <p className="caption text-[#353535]">
-                  Payment link bhi WhatsApp pe bheja jayega
+                  Confirmation WhatsApp pe bhi bheja jayega
                 </p>
               </div>
             </div>
@@ -159,7 +253,8 @@ const BookingForm = () => {
                     placeholder="Full name enter karein"
                     required
                     minLength={2}
-                    className="w-full pl-12 pr-4 py-3 border border-[#999999] rounded-xl bg-white text-[#232323] placeholder:text-[#999999] focus:border-[#4D4D4D] focus:outline-none focus:ring-2 focus:ring-[#4D4D4D]/20 transition-all"
+                    disabled={isSubmitting || isProcessingPayment}
+                    className="w-full pl-12 pr-4 py-3 border border-[#999999] rounded-xl bg-white text-[#232323] placeholder:text-[#999999] focus:border-[#4D4D4D] focus:outline-none focus:ring-2 focus:ring-[#4D4D4D]/20 transition-all disabled:bg-gray-100 disabled:cursor-not-allowed"
                   />
                 </div>
               </div>
@@ -180,7 +275,8 @@ const BookingForm = () => {
                     required
                     pattern="[0-9]{10}"
                     maxLength={10}
-                    className="w-full pl-12 pr-4 py-3 border border-[#999999] rounded-xl bg-white text-[#232323] placeholder:text-[#999999] focus:border-[#4D4D4D] focus:outline-none focus:ring-2 focus:ring-[#4D4D4D]/20 transition-all"
+                    disabled={isSubmitting || isProcessingPayment}
+                    className="w-full pl-12 pr-4 py-3 border border-[#999999] rounded-xl bg-white text-[#232323] placeholder:text-[#999999] focus:border-[#4D4D4D] focus:outline-none focus:ring-2 focus:ring-[#4D4D4D]/20 transition-all disabled:bg-gray-100 disabled:cursor-not-allowed"
                   />
                 </div>
               </div>
@@ -199,7 +295,8 @@ const BookingForm = () => {
                       value={formData.birthDate}
                       onChange={handleChange}
                       required
-                      className="w-full pl-12 pr-4 py-3 border border-[#999999] rounded-xl bg-white text-[#232323] focus:border-[#4D4D4D] focus:outline-none focus:ring-2 focus:ring-[#4D4D4D]/20 transition-all"
+                      disabled={isSubmitting || isProcessingPayment}
+                      className="w-full pl-12 pr-4 py-3 border border-[#999999] rounded-xl bg-white text-[#232323] focus:border-[#4D4D4D] focus:outline-none focus:ring-2 focus:ring-[#4D4D4D]/20 transition-all disabled:bg-gray-100 disabled:cursor-not-allowed"
                     />
                   </div>
                 </div>
@@ -214,7 +311,8 @@ const BookingForm = () => {
                       name="birthTime"
                       value={formData.birthTime}
                       onChange={handleChange}
-                      className="w-full pl-12 pr-4 py-3 border border-[#999999] rounded-xl bg-white text-[#232323] focus:border-[#4D4D4D] focus:outline-none focus:ring-2 focus:ring-[#4D4D4D]/20 transition-all"
+                      disabled={isSubmitting || isProcessingPayment}
+                      className="w-full pl-12 pr-4 py-3 border border-[#999999] rounded-xl bg-white text-[#232323] focus:border-[#4D4D4D] focus:outline-none focus:ring-2 focus:ring-[#4D4D4D]/20 transition-all disabled:bg-gray-100 disabled:cursor-not-allowed"
                     />
                   </div>
                 </div>
@@ -235,7 +333,8 @@ const BookingForm = () => {
                     placeholder="City/Town where you were born"
                     required
                     minLength={2}
-                    className="w-full pl-12 pr-4 py-3 border border-[#999999] rounded-xl bg-white text-[#232323] placeholder:text-[#999999] focus:border-[#4D4D4D] focus:outline-none focus:ring-2 focus:ring-[#4D4D4D]/20 transition-all"
+                    disabled={isSubmitting || isProcessingPayment}
+                    className="w-full pl-12 pr-4 py-3 border border-[#999999] rounded-xl bg-white text-[#232323] placeholder:text-[#999999] focus:border-[#4D4D4D] focus:outline-none focus:ring-2 focus:ring-[#4D4D4D]/20 transition-all disabled:bg-gray-100 disabled:cursor-not-allowed"
                   />
                 </div>
               </div>
@@ -252,7 +351,8 @@ const BookingForm = () => {
                   placeholder="Briefly batayein kaunsi problem solve karna chahte ho..."
                   rows={3}
                   maxLength={500}
-                  className="w-full px-4 py-3 border border-[#999999] rounded-xl bg-white text-[#232323] placeholder:text-[#999999] focus:border-[#4D4D4D] focus:outline-none focus:ring-2 focus:ring-[#4D4D4D]/20 transition-all resize-none"
+                  disabled={isSubmitting || isProcessingPayment}
+                  className="w-full px-4 py-3 border border-[#999999] rounded-xl bg-white text-[#232323] placeholder:text-[#999999] focus:border-[#4D4D4D] focus:outline-none focus:ring-2 focus:ring-[#4D4D4D]/20 transition-all resize-none disabled:bg-gray-100 disabled:cursor-not-allowed"
                 />
               </div>
             </div>
@@ -271,21 +371,32 @@ const BookingForm = () => {
               </p>
             </div>
 
+            {/* Payment Security Badge */}
+            <div className="mt-4 flex items-center justify-center gap-2 text-[#768597]">
+              <CreditCard className="w-4 h-4" />
+              <span className="text-xs">Secured by Razorpay • 100% Safe Payment</span>
+            </div>
+
             {/* Submit Button */}
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || isProcessingPayment}
               className="btn-primary w-full mt-6 py-4 text-base flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>
                   <Loader2 className="w-5 h-5 animate-spin" />
-                  <span>Processing...</span>
+                  <span>Creating Booking...</span>
+                </>
+              ) : isProcessingPayment ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <span>Processing Payment...</span>
                 </>
               ) : (
                 <>
                   <Gem className="w-5 h-5" />
-                  <span>Book My Consultation @ ₹251</span>
+                  <span>Pay ₹251 & Book Consultation</span>
                 </>
               )}
             </button>
