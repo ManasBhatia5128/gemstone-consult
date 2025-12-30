@@ -15,6 +15,7 @@ import {
   CTAStrip,
   Footer,
 } from "./components/landing";
+import AdminDashboard from "./pages/AdminDashboard";
 
 const LandingPage = () => {
   return (
@@ -44,6 +45,7 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/admin" element={<AdminDashboard />} />
         </Routes>
       </BrowserRouter>
     </div>
