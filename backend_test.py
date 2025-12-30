@@ -370,6 +370,253 @@ class BookingAPITester:
         except Exception as e:
             self.log_result("Update Status (Non-existent ID)", False, f"Exception: {str(e)}")
     
+    # ==================== PAYMENT API TESTS ====================
+    
+    def test_create_payment_order_valid(self):
+        """Test POST /api/payments/create-order with valid booking"""
+        print("\n=== Testing POST /api/payments/create-order (Valid) ===")
+        
+        if not self.test_booking_id:
+            self.log_result(
+                "Create Payment Order (Valid)", 
+                False, 
+                "No test booking ID available - create booking test may have failed"
+            )
+            return
+        
+        # Create payment order for the test booking
+        payment_data = {
+            "booking_id": self.test_booking_id,
+            "name": "Priya Sharma",
+            "phone": "9876543210",
+            "email": "priya.sharma@example.com"
+        }
+        
+        try:
+            response = self.session.post(
+                f"{self.base_url}/payments/create-order",
+                json=payment_data,
+                headers={"Content-Type": "application/json"}
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                required_fields = ["order_id", "amount", "currency", "key_id", "booking_id", "prefill"]
+                
+                if all(field in data for field in required_fields):
+                    # Verify expected values
+                    if (data["amount"] == 25100 and 
+                        data["currency"] == "INR" and 
+                        data["booking_id"] == self.test_booking_id and
+                        data["prefill"]["name"] == "Priya Sharma"):
+                        
+                        self.log_result(
+                            "Create Payment Order (Valid)", 
+                            True, 
+                            f"Payment order created successfully. Order ID: {data['order_id']}, Amount: ₹{data['amount']/100}"
+                        )
+                    else:
+                        self.log_result(
+                            "Create Payment Order (Valid)", 
+                            False, 
+                            "Payment order data validation failed", 
+                            data
+                        )
+                else:
+                    missing_fields = [field for field in required_fields if field not in data]
+                    self.log_result(
+                        "Create Payment Order (Valid)", 
+                        False, 
+                        f"Missing required fields: {missing_fields}", 
+                        data
+                    )
+            else:
+                self.log_result(
+                    "Create Payment Order (Valid)", 
+                    False, 
+                    f"Expected 200, got {response.status_code}", 
+                    response.text
+                )
+        except Exception as e:
+            self.log_result("Create Payment Order (Valid)", False, f"Exception: {str(e)}")
+    
+    def test_create_payment_order_invalid_booking(self):
+        """Test POST /api/payments/create-order with non-existent booking"""
+        print("\n=== Testing POST /api/payments/create-order (Invalid Booking) ===")
+        
+        payment_data = {
+            "booking_id": "non-existent-booking-id-12345",
+            "name": "Test User",
+            "phone": "9876543210"
+        }
+        
+        try:
+            response = self.session.post(
+                f"{self.base_url}/payments/create-order",
+                json=payment_data,
+                headers={"Content-Type": "application/json"}
+            )
+            
+            if response.status_code == 404:
+                self.log_result(
+                    "Create Payment Order (Invalid Booking)", 
+                    True, 
+                    "Correctly returned 404 for non-existent booking"
+                )
+            else:
+                self.log_result(
+                    "Create Payment Order (Invalid Booking)", 
+                    False, 
+                    f"Expected 404, got {response.status_code}", 
+                    response.text
+                )
+        except Exception as e:
+            self.log_result("Create Payment Order (Invalid Booking)", False, f"Exception: {str(e)}")
+    
+    def test_get_payment_status_with_order(self):
+        """Test GET /api/payments/{booking_id} for booking with payment order"""
+        print("\n=== Testing GET /api/payments/{booking_id} (With Payment Order) ===")
+        
+        if not self.test_booking_id:
+            self.log_result(
+                "Get Payment Status (With Order)", 
+                False, 
+                "No test booking ID available - create booking test may have failed"
+            )
+            return
+        
+        try:
+            response = self.session.get(f"{self.base_url}/payments/{self.test_booking_id}")
+            
+            if response.status_code == 200:
+                data = response.json()
+                if "status" in data and "booking_id" in data:
+                    if data["booking_id"] == self.test_booking_id:
+                        self.log_result(
+                            "Get Payment Status (With Order)", 
+                            True, 
+                            f"Payment status retrieved: {data['status']}"
+                        )
+                    else:
+                        self.log_result(
+                            "Get Payment Status (With Order)", 
+                            False, 
+                            "Booking ID mismatch in response", 
+                            data
+                        )
+                else:
+                    self.log_result(
+                        "Get Payment Status (With Order)", 
+                        False, 
+                        "Missing required fields in response", 
+                        data
+                    )
+            else:
+                self.log_result(
+                    "Get Payment Status (With Order)", 
+                    False, 
+                    f"Expected 200, got {response.status_code}", 
+                    response.text
+                )
+        except Exception as e:
+            self.log_result("Get Payment Status (With Order)", False, f"Exception: {str(e)}")
+    
+    def test_get_payment_status_no_payment(self):
+        """Test GET /api/payments/{booking_id} for booking without payment"""
+        print("\n=== Testing GET /api/payments/{booking_id} (No Payment) ===")
+        
+        # Create a new booking specifically for this test
+        booking_data = {
+            "name": "Amit Patel",
+            "phone": "9123456789",
+            "birth_date": "1988-03-10",
+            "birth_place": "Ahmedabad",
+            "problem": "Financial consultation needed"
+        }
+        
+        try:
+            # Create booking
+            response = self.session.post(
+                f"{self.base_url}/bookings",
+                json=booking_data,
+                headers={"Content-Type": "application/json"}
+            )
+            
+            if response.status_code == 201:
+                booking_id = response.json()["id"]
+                
+                # Check payment status for this new booking (should have no payment)
+                payment_response = self.session.get(f"{self.base_url}/payments/{booking_id}")
+                
+                if payment_response.status_code == 200:
+                    payment_data = payment_response.json()
+                    if (payment_data.get("status") == "not_initiated" and 
+                        payment_data.get("booking_id") == booking_id):
+                        self.log_result(
+                            "Get Payment Status (No Payment)", 
+                            True, 
+                            "Correctly returned 'not_initiated' status for booking without payment"
+                        )
+                    else:
+                        self.log_result(
+                            "Get Payment Status (No Payment)", 
+                            False, 
+                            "Unexpected payment status response", 
+                            payment_data
+                        )
+                else:
+                    self.log_result(
+                        "Get Payment Status (No Payment)", 
+                        False, 
+                        f"Expected 200, got {payment_response.status_code}", 
+                        payment_response.text
+                    )
+            else:
+                self.log_result(
+                    "Get Payment Status (No Payment)", 
+                    False, 
+                    f"Failed to create test booking: {response.status_code}", 
+                    response.text
+                )
+        except Exception as e:
+            self.log_result("Get Payment Status (No Payment)", False, f"Exception: {str(e)}")
+    
+    def test_verify_payment_endpoint_exists(self):
+        """Test POST /api/payments/verify endpoint exists and handles invalid signature"""
+        print("\n=== Testing POST /api/payments/verify (Endpoint Validation) ===")
+        
+        # Test with invalid signature data - we expect this to fail with proper error
+        verification_data = {
+            "razorpay_order_id": "order_test123",
+            "razorpay_payment_id": "pay_test123",
+            "razorpay_signature": "invalid_signature",
+            "booking_id": "test_booking_id"
+        }
+        
+        try:
+            response = self.session.post(
+                f"{self.base_url}/payments/verify",
+                json=verification_data,
+                headers={"Content-Type": "application/json"}
+            )
+            
+            # We expect either 400 (invalid signature) or 404 (booking not found)
+            if response.status_code in [400, 404]:
+                self.log_result(
+                    "Verify Payment Endpoint", 
+                    True, 
+                    f"Endpoint exists and properly handles invalid data (status: {response.status_code})"
+                )
+            else:
+                self.log_result(
+                    "Verify Payment Endpoint", 
+                    False, 
+                    f"Unexpected status code: {response.status_code}", 
+                    response.text
+                )
+        except Exception as e:
+            self.log_result("Verify Payment Endpoint", False, f"Exception: {str(e)}")
+    
     def run_all_tests(self):
         """Run all booking API tests"""
         print(f"🚀 Starting Humara Pandit Booking API Tests")
