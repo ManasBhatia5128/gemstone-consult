@@ -13,7 +13,6 @@ import {
   MapPin,
   User,
   ChevronDown,
-  Gem,
   IndianRupee,
   AlertCircle,
   Loader2
@@ -21,6 +20,7 @@ import {
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
+const LOGO_URL = 'https://customer-assets.emergentagent.com/job_humara-pandit/artifacts/zuqvly06_hplogo.png';
 
 const statusConfig = {
   pending: { label: 'Pending', color: 'bg-[#FEEFDC] text-[#BCA182]', icon: Clock },
