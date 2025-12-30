@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Humara Pandit - High-conversion spiritual consultation landing page with booking form for ₹251 gemstone consultations"
+user_problem_statement: "Humara Pandit - High-conversion spiritual consultation landing page with booking form for ₹251 gemstone consultations + Razorpay payment integration"
 
 backend:
   - task: "POST /api/bookings - Create consultation booking"
