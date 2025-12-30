@@ -17,7 +17,7 @@ const Footer = () => {
               <img 
                 src={LOGO_URL} 
                 alt="Humara Pandit" 
-                className="h-12 w-auto brightness-0 invert"
+                className="h-12 w-auto"
               />
             </div>
             <p className="text-white/70 body-small mb-6 max-w-sm">
