@@ -618,12 +618,13 @@ class BookingAPITester:
             self.log_result("Verify Payment Endpoint", False, f"Exception: {str(e)}")
     
     def run_all_tests(self):
-        """Run all booking API tests"""
-        print(f"🚀 Starting Humara Pandit Booking API Tests")
+        """Run all booking and payment API tests"""
+        print(f"🚀 Starting Humara Pandit API Tests (Booking + Payment)")
         print(f"📍 Base URL: {self.base_url}")
         print("=" * 60)
         
         # Test sequence - order matters for dependent tests
+        # Booking API tests
         self.test_create_booking_valid()
         self.test_create_booking_invalid_phone()
         self.test_create_booking_invalid_date()
@@ -633,6 +634,13 @@ class BookingAPITester:
         self.test_update_booking_status_valid()
         self.test_update_booking_status_invalid()
         self.test_update_booking_status_nonexistent()
+        
+        # Payment API tests (require valid booking from above)
+        self.test_create_payment_order_valid()
+        self.test_create_payment_order_invalid_booking()
+        self.test_get_payment_status_with_order()
+        self.test_get_payment_status_no_payment()
+        self.test_verify_payment_endpoint_exists()
         
         # Print summary
         print("\n" + "=" * 60)
