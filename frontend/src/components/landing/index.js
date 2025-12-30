@@ -1,0 +1,13 @@
+export { default as Header } from './Header';
+export { default as HeroSection } from './HeroSection';
+export { default as TrustBar } from './TrustBar';
+export { default as PainSolutionSection } from './PainSolutionSection';
+export { default as HowItWorksSection } from './HowItWorksSection';
+export { default as BenefitsSection } from './BenefitsSection';
+export { default as TestimonialsSection } from './TestimonialsSection';
+export { default as BonusesSection } from './BonusesSection';
+export { default as UrgencySection } from './UrgencySection';
+export { default as FAQSection } from './FAQSection';
+export { default as BookingForm } from './BookingForm';
+export { default as CTAStrip } from './CTAStrip';
+export { default as Footer } from './Footer';
