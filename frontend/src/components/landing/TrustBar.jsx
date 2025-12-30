@@ -1,5 +1,11 @@
 import React from 'react';
-import { trustStats } from '../../data/mock';
+
+const trustStats = [
+  { value: "10,000+", label: "Consultations Completed" },
+  { value: "4.9★", label: "Average Rating" },
+  { value: "100%", label: "Birth Chart Based Remedies" },
+  { value: "Pan-India", label: "Delivery" }
+];
 
 const TrustBar = () => {
   return (

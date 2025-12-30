@@ -26,18 +26,18 @@ const HeroSection = () => {
 
           {/* Main Headline */}
           <h1 className="heading-hero text-[#232323] mb-6">
-            Aapke Life Problems ka Sacred Solution —
+            Sacred Solutions for Your Life Problems —
             <br />
             <span className="text-[#987D9C]">
-              Ab Guess Nahi, Verified Gemstone Remedies
+              No Guesswork, Only Verified Gemstone Remedies
             </span>
           </h1>
 
           {/* Subheadline */}
           <p className="body-large text-[#353535] mb-8 max-w-2xl mx-auto">
-            <span className="font-semibold text-[#232323]">₹251 mein</span> milega
-            personal video consultation with certified astrologers — jisme aapko
-            milta hai aapka exact lucky gemstone + life guidance.
+            Get a <span className="font-semibold text-[#232323]">personal video consultation</span> with 
+            certified astrologers for just <span className="font-semibold text-[#232323]">₹251</span> — 
+            find your exact lucky gemstone + life guidance.
           </p>
 
           {/* Benefit Bullets */}
@@ -45,19 +45,19 @@ const HeroSection = () => {
             <div className="flex items-center gap-2">
               <CheckCircle className="w-5 h-5 text-[#768597]" />
               <span className="body-small text-[#353535]">
-                Career, Paisa, Marriage, Health
+                Career, Money, Marriage, Health
               </span>
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle className="w-5 h-5 text-[#768597]" />
               <span className="body-small text-[#353535]">
-                Kundli based — No generic stones
+                Birth Chart Based — No Generic Stones
               </span>
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle className="w-5 h-5 text-[#768597]" />
               <span className="body-small text-[#353535]">
-                Temple-charged authentic gemstones
+                Temple-Charged Authentic Gemstones
               </span>
             </div>
           </div>

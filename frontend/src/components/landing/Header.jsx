@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Gem } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
+
+const LOGO_URL = 'https://customer-assets.emergentagent.com/job_humara-pandit/artifacts/zuqvly06_hplogo.png';
 
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -33,12 +35,11 @@ const Header = () => {
         <div className="flex items-center justify-between h-20">
           {/* Logo */}
           <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-full bg-[#232323] flex items-center justify-center">
-              <Gem className="w-5 h-5 text-white" />
-            </div>
-            <span className="font-semibold text-lg text-[#232323] tracking-tight">
-              Humara Pandit
-            </span>
+            <img 
+              src={LOGO_URL} 
+              alt="Humara Pandit" 
+              className="h-12 w-auto"
+            />
           </div>
 
           {/* Desktop Navigation */}
@@ -72,7 +73,7 @@ const Header = () => {
           {/* CTA Button */}
           <div className="hidden md:block">
             <button
-              onClick={() => scrollToSection('hero')}
+              onClick={() => scrollToSection('booking-form')}
               className="btn-primary"
             >
               Book Now @ ₹251
@@ -118,7 +119,7 @@ const Header = () => {
               </button>
               <div className="px-4 pt-2">
                 <button
-                  onClick={() => scrollToSection('hero')}
+                  onClick={() => scrollToSection('booking-form')}
                   className="btn-primary w-full"
                 >
                   Book Now @ ₹251

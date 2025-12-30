@@ -3,17 +3,17 @@ import { AlertTriangle, CheckCircle, XCircle, Shield } from 'lucide-react';
 
 const PainSolutionSection = () => {
   const painPoints = [
-    { icon: XCircle, text: 'Random gemstones fail kyunki kundli match nahi hota' },
-    { icon: XCircle, text: 'Paise waste hote hain fake stones pe' },
-    { icon: XCircle, text: 'Galat stone se problems aur badh jati hain' },
-    { icon: XCircle, text: 'Bina energization ke stone bekaar hota hai' },
+    { icon: XCircle, text: 'Random gemstones fail because they don\'t match your birth chart' },
+    { icon: XCircle, text: 'Money gets wasted on fake or low-quality stones' },
+    { icon: XCircle, text: 'Wrong stones can make your problems worse' },
+    { icon: XCircle, text: 'Without proper energization, stones are useless' },
   ];
 
   const solutions = [
-    { icon: CheckCircle, text: 'Kundli based exact stone selection' },
+    { icon: CheckCircle, text: 'Birth chart based exact stone selection' },
     { icon: CheckCircle, text: '100% authentic certified gemstones' },
-    { icon: CheckCircle, text: 'Temple mein pran pratishtha hoke aata hai' },
-    { icon: CheckCircle, text: 'Expert astrologer se personal guidance' },
+    { icon: CheckCircle, text: 'Temple energized with sacred rituals' },
+    { icon: CheckCircle, text: 'Personal guidance from expert astrologers' },
   ];
 
   return (
@@ -26,7 +26,7 @@ const PainSolutionSection = () => {
             <span className="font-mono text-xs uppercase tracking-wide">Why Most Gemstones Fail</span>
           </span>
           <h2 className="heading-1 text-[#232323]">
-            Kya Aap Bhi Yeh Galtiyan Kar Rahe Ho?
+            Are You Making These Mistakes Too?
           </h2>
         </div>
 
@@ -71,8 +71,8 @@ const PainSolutionSection = () => {
         {/* Trust Statement */}
         <div className="text-center mt-12">
           <p className="body-large text-[#232323] max-w-2xl mx-auto">
-            Humara Pandit aapko deta hai <span className="font-semibold">ethical, scientific aur sacred approach</span> — 
-            jisme kundli analysis, expert consultation aur temple-charged stones sab included hai.
+            Humara Pandit gives you an <span className="font-semibold">ethical, scientific and sacred approach</span> — 
+            with birth chart analysis, expert consultation and temple-charged stones all included.
           </p>
         </div>
       </div>
