@@ -165,6 +165,42 @@ backend:
         agent: "testing"
         comment: "✅ PASSED - Status update works correctly (returns 200 with updated booking). Invalid status values correctly rejected (422). Non-existent booking ID correctly returns 404. All validation and error handling working properly."
 
+  - task: "POST /api/payments/create-order - Create Razorpay payment order"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented Razorpay order creation. Creates order for ₹251 (25100 paise), stores in payment_orders collection."
+
+  - task: "POST /api/payments/verify - Verify Razorpay payment"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented payment verification using HMAC signature. Updates booking status to 'paid' on success."
+
+  - task: "GET /api/payments/{booking_id} - Get payment status"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented endpoint to check payment status for a booking."
+
 frontend:
   - task: "Landing Page UI Components"
     implemented: true
@@ -178,7 +214,7 @@ frontend:
         agent: "main"
         comment: "All sections implemented: Hero, TrustBar, PainSolution, HowItWorks, Benefits, Testimonials, Bonuses, Urgency, FAQ, CTAStrip, Footer"
 
-  - task: "Booking Form with Backend Integration"
+  - task: "Booking Form with Razorpay Integration"
     implemented: true
     working: "NA"
     file: "/app/frontend/src/components/landing/BookingForm.jsx"
@@ -188,22 +224,21 @@ frontend:
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "Updated BookingForm to integrate with backend /api/bookings endpoint. Shows success message with booking ID."
+        comment: "Updated BookingForm with Razorpay checkout. Flow: Create booking -> Create Razorpay order -> Open checkout -> Verify payment -> Show success."
 
 metadata:
   created_by: "main_agent"
-  version: "1.0"
-  test_sequence: 1
+  version: "1.1"
+  test_sequence: 2
   run_ui: false
 
 test_plan:
   current_focus:
-    - "POST /api/bookings - Create consultation booking"
-    - "GET /api/bookings - Get all bookings"
-    - "GET /api/bookings/{booking_id} - Get single booking"
-    - "PATCH /api/bookings/{booking_id}/status - Update booking status"
+    - "POST /api/payments/create-order - Create Razorpay payment order"
+    - "POST /api/payments/verify - Verify Razorpay payment"
+    - "GET /api/payments/{booking_id} - Get payment status"
   stuck_tasks: []
-  test_all: true
+  test_all: false
   test_priority: "high_first"
 
 agent_communication:
@@ -211,3 +246,5 @@ agent_communication:
     message: "Backend API implemented for Humara Pandit booking system. Please test all 4 booking endpoints: POST create, GET all, GET by ID, PATCH status. Validation includes: phone must be 10 digits, birth_date in YYYY-MM-DD format, name/birth_place min 2 chars."
   - agent: "testing"
     message: "✅ BACKEND TESTING COMPLETE - All 4 booking API endpoints tested and working perfectly. Created comprehensive test suite (/app/backend_test.py) with 9 test cases covering positive and negative scenarios. All validation rules working correctly. Backend service is stable and ready for production. Success rate: 100% (9/9 tests passed)."
+  - agent: "main"
+    message: "Razorpay payment integration added. New endpoints: POST /api/payments/create-order, POST /api/payments/verify, GET /api/payments/{booking_id}. Please test order creation and payment status endpoints. Payment verification requires actual Razorpay signature which can only be tested with real payment flow."
