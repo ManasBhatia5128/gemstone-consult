@@ -181,9 +181,9 @@ const BookingForm = () => {
                 Payment Successful!
               </h3>
               <p className="body-medium text-[#353535] mb-6">
-                Aapka payment receive ho gaya hai. Humari team aapko 
-                <span className="font-semibold"> 30 minutes ke andar</span> call karegi 
-                consultation schedule karne ke liye.
+                Your payment has been received. Our team will call you 
+                <span className="font-semibold"> within 30 minutes</span> to 
+                schedule your consultation.
               </p>
               {bookingId && (
                 <div className="bg-[#E4EDF8] rounded-xl p-4 border border-[#768597]/30 mb-4">
@@ -199,7 +199,7 @@ const BookingForm = () => {
               )}
               <div className="bg-[#FFF9F2] rounded-xl p-4 border border-[#E9E1E1]">
                 <p className="caption text-[#353535]">
-                  Confirmation WhatsApp pe bhi bheja jayega
+                  Confirmation will also be sent via WhatsApp
                 </p>
               </div>
             </div>
@@ -223,7 +223,7 @@ const BookingForm = () => {
               Start Your Sacred Consultation
             </h2>
             <p className="body-medium text-[#353535] mt-4">
-              Fill karein apni details aur book karein ₹251 mein personal consultation
+              Fill in your details and book your personal consultation for ₹251
             </p>
           </div>
 
@@ -241,7 +241,7 @@ const BookingForm = () => {
               {/* Name */}
               <div>
                 <label className="block body-small text-[#232323] mb-2 font-medium">
-                  Aapka Naam
+                  Your Name
                 </label>
                 <div className="relative">
                   <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#999999]" />
@@ -250,7 +250,7 @@ const BookingForm = () => {
                     name="name"
                     value={formData.name}
                     onChange={handleChange}
-                    placeholder="Full name enter karein"
+                    placeholder="Enter your full name"
                     required
                     minLength={2}
                     disabled={isSubmitting || isProcessingPayment}
@@ -348,7 +348,7 @@ const BookingForm = () => {
                   name="problem"
                   value={formData.problem}
                   onChange={handleChange}
-                  placeholder="Briefly batayein kaunsi problem solve karna chahte ho..."
+                  placeholder="Briefly describe the problem you want to solve..."
                   rows={3}
                   maxLength={500}
                   disabled={isSubmitting || isProcessingPayment}
@@ -367,7 +367,7 @@ const BookingForm = () => {
                 </div>
               </div>
               <p className="caption text-[#353535] mt-2">
-                Includes: Video Call + Kundli Analysis + Stone Recommendation + Free Bonuses
+                Includes: Video Call + Birth Chart Analysis + Stone Recommendation + Free Bonuses
               </p>
             </div>
 
