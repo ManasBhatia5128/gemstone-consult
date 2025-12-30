@@ -115,10 +115,27 @@ class BookingStatusUpdate(BaseModel):
     @field_validator('status')
     @classmethod
     def validate_status(cls, v):
-        valid_statuses = ['pending', 'confirmed', 'completed', 'cancelled']
+        valid_statuses = ['pending', 'confirmed', 'completed', 'cancelled', 'paid']
         if v not in valid_statuses:
             raise ValueError(f'Status must be one of: {", ".join(valid_statuses)}')
         return v
+
+
+# ==================== PAYMENT MODELS ====================
+class CreatePaymentOrder(BaseModel):
+    """Model for creating a Razorpay payment order"""
+    booking_id: str = Field(..., description="Booking ID to create payment for")
+    name: str = Field(..., description="Customer name")
+    phone: str = Field(..., description="Customer phone")
+    email: Optional[str] = Field(None, description="Customer email")
+
+
+class PaymentVerification(BaseModel):
+    """Model for verifying Razorpay payment"""
+    razorpay_order_id: str
+    razorpay_payment_id: str
+    razorpay_signature: str
+    booking_id: str
 
 # ==================== STATUS ROUTES ====================
 @api_router.get("/")
