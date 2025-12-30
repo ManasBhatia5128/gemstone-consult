@@ -112,10 +112,10 @@ class BookingStatusUpdate(BaseModel):
             raise ValueError(f'Status must be one of: {", ".join(valid_statuses)}')
         return v
 
-# Add your routes to the router instead of directly to app
+# ==================== STATUS ROUTES ====================
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Humara Pandit API - Welcome!"}
 
 @api_router.post("/status", response_model=StatusCheck)
 async def create_status_check(input: StatusCheckCreate):
@@ -140,6 +140,118 @@ async def get_status_checks():
             check['timestamp'] = datetime.fromisoformat(check['timestamp'])
     
     return status_checks
+
+
+# ==================== BOOKING ROUTES ====================
+@api_router.post("/bookings", response_model=BookingResponse, status_code=201)
+async def create_booking(booking_input: BookingCreate):
+    """Create a new consultation booking"""
+    try:
+        # Create booking object
+        booking = Booking(
+            name=booking_input.name,
+            phone=booking_input.phone,
+            birth_date=booking_input.birth_date,
+            birth_time=booking_input.birth_time,
+            birth_place=booking_input.birth_place,
+            problem=booking_input.problem
+        )
+        
+        # Convert to dict for MongoDB
+        doc = booking.model_dump()
+        doc['created_at'] = doc['created_at'].isoformat()
+        doc['updated_at'] = doc['updated_at'].isoformat()
+        
+        # Insert into MongoDB
+        await db.bookings.insert_one(doc)
+        
+        logger.info(f"New booking created: {booking.id} for {booking.name}")
+        
+        # Return response with success message
+        return BookingResponse(**booking.model_dump())
+        
+    except Exception as e:
+        logger.error(f"Error creating booking: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to create booking. Please try again.")
+
+
+@api_router.get("/bookings", response_model=List[Booking])
+async def get_all_bookings():
+    """Get all bookings (for admin purposes)"""
+    try:
+        bookings = await db.bookings.find({}, {"_id": 0}).to_list(1000)
+        
+        # Convert ISO string timestamps back to datetime objects
+        for booking in bookings:
+            if isinstance(booking.get('created_at'), str):
+                booking['created_at'] = datetime.fromisoformat(booking['created_at'])
+            if isinstance(booking.get('updated_at'), str):
+                booking['updated_at'] = datetime.fromisoformat(booking['updated_at'])
+        
+        return bookings
+    except Exception as e:
+        logger.error(f"Error fetching bookings: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch bookings")
+
+
+@api_router.get("/bookings/{booking_id}", response_model=Booking)
+async def get_booking(booking_id: str):
+    """Get a specific booking by ID"""
+    try:
+        booking = await db.bookings.find_one({"id": booking_id}, {"_id": 0})
+        
+        if not booking:
+            raise HTTPException(status_code=404, detail="Booking not found")
+        
+        # Convert ISO string timestamps
+        if isinstance(booking.get('created_at'), str):
+            booking['created_at'] = datetime.fromisoformat(booking['created_at'])
+        if isinstance(booking.get('updated_at'), str):
+            booking['updated_at'] = datetime.fromisoformat(booking['updated_at'])
+        
+        return booking
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error fetching booking {booking_id}: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch booking")
+
+
+@api_router.patch("/bookings/{booking_id}/status", response_model=Booking)
+async def update_booking_status(booking_id: str, status_update: BookingStatusUpdate):
+    """Update the status of a booking"""
+    try:
+        # Check if booking exists
+        existing = await db.bookings.find_one({"id": booking_id})
+        if not existing:
+            raise HTTPException(status_code=404, detail="Booking not found")
+        
+        # Update status and updated_at timestamp
+        updated_at = datetime.now(timezone.utc).isoformat()
+        result = await db.bookings.update_one(
+            {"id": booking_id},
+            {"$set": {"status": status_update.status, "updated_at": updated_at}}
+        )
+        
+        if result.modified_count == 0:
+            raise HTTPException(status_code=500, detail="Failed to update booking status")
+        
+        # Fetch and return updated booking
+        updated_booking = await db.bookings.find_one({"id": booking_id}, {"_id": 0})
+        
+        if isinstance(updated_booking.get('created_at'), str):
+            updated_booking['created_at'] = datetime.fromisoformat(updated_booking['created_at'])
+        if isinstance(updated_booking.get('updated_at'), str):
+            updated_booking['updated_at'] = datetime.fromisoformat(updated_booking['updated_at'])
+        
+        logger.info(f"Booking {booking_id} status updated to {status_update.status}")
+        return updated_booking
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error updating booking {booking_id}: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to update booking status")
 
 # Include the router in the main app
 app.include_router(api_router)
