@@ -278,6 +278,151 @@ async def update_booking_status(booking_id: str, status_update: BookingStatusUpd
         logger.error(f"Error updating booking {booking_id}: {str(e)}")
         raise HTTPException(status_code=500, detail="Failed to update booking status")
 
+
+# ==================== PAYMENT ROUTES ====================
+CONSULTATION_AMOUNT = 25100  # ₹251 in paise
+
+@api_router.post("/payments/create-order")
+async def create_payment_order(payment_input: CreatePaymentOrder):
+    """Create a Razorpay order for consultation payment"""
+    try:
+        # Verify booking exists
+        booking = await db.bookings.find_one({"id": payment_input.booking_id})
+        if not booking:
+            raise HTTPException(status_code=404, detail="Booking not found")
+        
+        # Create Razorpay order
+        order_data = {
+            "amount": CONSULTATION_AMOUNT,  # Amount in paise
+            "currency": "INR",
+            "receipt": f"booking_{payment_input.booking_id[:8]}",
+            "notes": {
+                "booking_id": payment_input.booking_id,
+                "customer_name": payment_input.name,
+                "customer_phone": payment_input.phone
+            }
+        }
+        
+        razorpay_order = razorpay_client.order.create(data=order_data)
+        
+        # Store order info in database
+        order_doc = {
+            "id": str(uuid.uuid4()),
+            "razorpay_order_id": razorpay_order["id"],
+            "booking_id": payment_input.booking_id,
+            "amount": CONSULTATION_AMOUNT,
+            "currency": "INR",
+            "status": "created",
+            "customer_name": payment_input.name,
+            "customer_phone": payment_input.phone,
+            "customer_email": payment_input.email,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.payment_orders.insert_one(order_doc)
+        
+        logger.info(f"Payment order created: {razorpay_order['id']} for booking {payment_input.booking_id}")
+        
+        return {
+            "order_id": razorpay_order["id"],
+            "amount": CONSULTATION_AMOUNT,
+            "currency": "INR",
+            "key_id": os.environ.get('RAZORPAY_KEY_ID'),
+            "booking_id": payment_input.booking_id,
+            "prefill": {
+                "name": payment_input.name,
+                "contact": payment_input.phone,
+                "email": payment_input.email or ""
+            }
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error creating payment order: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to create payment order")
+
+
+@api_router.post("/payments/verify")
+async def verify_payment(verification: PaymentVerification):
+    """Verify Razorpay payment signature and update booking status"""
+    try:
+        # Verify signature
+        key_secret = os.environ.get('RAZORPAY_KEY_SECRET')
+        
+        # Generate expected signature
+        message = f"{verification.razorpay_order_id}|{verification.razorpay_payment_id}"
+        expected_signature = hmac.new(
+            key_secret.encode(),
+            message.encode(),
+            hashlib.sha256
+        ).hexdigest()
+        
+        if expected_signature != verification.razorpay_signature:
+            logger.warning(f"Payment verification failed - signature mismatch for order {verification.razorpay_order_id}")
+            raise HTTPException(status_code=400, detail="Payment verification failed - invalid signature")
+        
+        # Update payment order status
+        await db.payment_orders.update_one(
+            {"razorpay_order_id": verification.razorpay_order_id},
+            {"$set": {
+                "status": "paid",
+                "razorpay_payment_id": verification.razorpay_payment_id,
+                "razorpay_signature": verification.razorpay_signature,
+                "paid_at": datetime.now(timezone.utc).isoformat()
+            }}
+        )
+        
+        # Update booking status to paid
+        await db.bookings.update_one(
+            {"id": verification.booking_id},
+            {"$set": {
+                "status": "paid",
+                "payment_id": verification.razorpay_payment_id,
+                "updated_at": datetime.now(timezone.utc).isoformat()
+            }}
+        )
+        
+        logger.info(f"Payment verified successfully: {verification.razorpay_payment_id} for booking {verification.booking_id}")
+        
+        return {
+            "success": True,
+            "message": "Payment verified successfully! Our team will contact you within 30 minutes.",
+            "payment_id": verification.razorpay_payment_id,
+            "booking_id": verification.booking_id
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error verifying payment: {str(e)}")
+        raise HTTPException(status_code=500, detail="Payment verification failed")
+
+
+@api_router.get("/payments/{booking_id}")
+async def get_payment_status(booking_id: str):
+    """Get payment status for a booking"""
+    try:
+        payment = await db.payment_orders.find_one(
+            {"booking_id": booking_id},
+            {"_id": 0}
+        )
+        
+        if not payment:
+            return {"status": "not_initiated", "booking_id": booking_id}
+        
+        return {
+            "status": payment.get("status"),
+            "booking_id": booking_id,
+            "razorpay_order_id": payment.get("razorpay_order_id"),
+            "razorpay_payment_id": payment.get("razorpay_payment_id"),
+            "amount": payment.get("amount"),
+            "paid_at": payment.get("paid_at")
+        }
+        
+    except Exception as e:
+        logger.error(f"Error fetching payment status: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch payment status")
+
 # Include the router in the main app
 app.include_router(api_router)
 
