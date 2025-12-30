@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
-import { Gem, User, Calendar, Clock, MapPin, Phone, Loader2, CheckCircle } from 'lucide-react';
+import axios from 'axios';
+import { Gem, User, Calendar, Clock, MapPin, Phone, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
 
 const BookingForm = () => {
   const [formData, setFormData] = useState({
@@ -12,34 +16,68 @@ const BookingForm = () => {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [error, setError] = useState(null);
+  const [bookingId, setBookingId] = useState(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    // Clear error when user starts typing
+    if (error) setError(null);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setError(null);
     
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    
-    setIsSubmitting(false);
-    setIsSubmitted(true);
-    
-    // Reset after showing success
-    setTimeout(() => {
-      setIsSubmitted(false);
-      setFormData({
-        name: '',
-        phone: '',
-        birthDate: '',
-        birthTime: '',
-        birthPlace: '',
-        problem: '',
-      });
-    }, 5000);
+    try {
+      // Prepare data for API
+      const bookingData = {
+        name: formData.name,
+        phone: formData.phone,
+        birth_date: formData.birthDate,
+        birth_time: formData.birthTime || null,
+        birth_place: formData.birthPlace,
+        problem: formData.problem || null,
+      };
+
+      // Send to backend
+      const response = await axios.post(`${API}/bookings`, bookingData);
+      
+      setBookingId(response.data.id);
+      setIsSubmitted(true);
+      
+      // Reset form after 10 seconds
+      setTimeout(() => {
+        setIsSubmitted(false);
+        setBookingId(null);
+        setFormData({
+          name: '',
+          phone: '',
+          birthDate: '',
+          birthTime: '',
+          birthPlace: '',
+          problem: '',
+        });
+      }, 10000);
+      
+    } catch (err) {
+      console.error('Booking error:', err);
+      if (err.response?.data?.detail) {
+        // Handle validation errors
+        if (Array.isArray(err.response.data.detail)) {
+          const messages = err.response.data.detail.map(e => e.msg).join(', ');
+          setError(messages);
+        } else {
+          setError(err.response.data.detail);
+        }
+      } else {
+        setError('Booking failed. Please try again or contact support.');
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (isSubmitted) {
@@ -59,6 +97,12 @@ const BookingForm = () => {
                 <span className="font-semibold"> 30 minutes ke andar</span> call karegi 
                 appointment confirm karne ke liye.
               </p>
+              {bookingId && (
+                <div className="bg-[#E4EDF8] rounded-xl p-4 border border-[#768597]/30 mb-4">
+                  <p className="caption text-[#768597] mb-1">Booking Reference</p>
+                  <p className="font-mono text-sm text-[#232323]">{bookingId}</p>
+                </div>
+              )}
               <div className="bg-[#FFF9F2] rounded-xl p-4 border border-[#E9E1E1]">
                 <p className="caption text-[#353535]">
                   Payment link bhi WhatsApp pe bheja jayega
@@ -89,6 +133,14 @@ const BookingForm = () => {
             </p>
           </div>
 
+          {/* Error Message */}
+          {error && (
+            <div className="mb-6 p-4 bg-[#FCC9C7] rounded-xl border border-red-300 flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+              <p className="body-small text-red-800">{error}</p>
+            </div>
+          )}
+
           {/* Form */}
           <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-8 border border-[#E9E1E1] shadow-lg">
             <div className="space-y-5">
@@ -106,6 +158,7 @@ const BookingForm = () => {
                     onChange={handleChange}
                     placeholder="Full name enter karein"
                     required
+                    minLength={2}
                     className="w-full pl-12 pr-4 py-3 border border-[#999999] rounded-xl bg-white text-[#232323] placeholder:text-[#999999] focus:border-[#4D4D4D] focus:outline-none focus:ring-2 focus:ring-[#4D4D4D]/20 transition-all"
                   />
                 </div>
@@ -126,6 +179,7 @@ const BookingForm = () => {
                     placeholder="10 digit mobile number"
                     required
                     pattern="[0-9]{10}"
+                    maxLength={10}
                     className="w-full pl-12 pr-4 py-3 border border-[#999999] rounded-xl bg-white text-[#232323] placeholder:text-[#999999] focus:border-[#4D4D4D] focus:outline-none focus:ring-2 focus:ring-[#4D4D4D]/20 transition-all"
                   />
                 </div>
@@ -180,6 +234,7 @@ const BookingForm = () => {
                     onChange={handleChange}
                     placeholder="City/Town where you were born"
                     required
+                    minLength={2}
                     className="w-full pl-12 pr-4 py-3 border border-[#999999] rounded-xl bg-white text-[#232323] placeholder:text-[#999999] focus:border-[#4D4D4D] focus:outline-none focus:ring-2 focus:ring-[#4D4D4D]/20 transition-all"
                   />
                 </div>
@@ -196,6 +251,7 @@ const BookingForm = () => {
                   onChange={handleChange}
                   placeholder="Briefly batayein kaunsi problem solve karna chahte ho..."
                   rows={3}
+                  maxLength={500}
                   className="w-full px-4 py-3 border border-[#999999] rounded-xl bg-white text-[#232323] placeholder:text-[#999999] focus:border-[#4D4D4D] focus:outline-none focus:ring-2 focus:ring-[#4D4D4D]/20 transition-all resize-none"
                 />
               </div>
