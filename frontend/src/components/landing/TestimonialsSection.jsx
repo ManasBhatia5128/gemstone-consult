@@ -1,6 +1,50 @@
 import React, { useState } from 'react';
-import { testimonials } from '../../data/mock';
 import { Star, ChevronLeft, ChevronRight, Quote } from 'lucide-react';
+
+const testimonials = [
+  {
+    id: 1,
+    name: "Rohit Sharma",
+    city: "Delhi",
+    rating: 5,
+    text: "Got my job within 3 months... Two other astrologers had given me the wrong stone before. Humara Pandit did exact birth chart analysis and recommended Blue Sapphire."
+  },
+  {
+    id: 2,
+    name: "Priya Verma",
+    city: "Mumbai",
+    rating: 5,
+    text: "Was waiting for marriage for 5 years. Got the perfect match within 4 months of wearing Yellow Sapphire. Very grateful!"
+  },
+  {
+    id: 3,
+    name: "Amit Gupta",
+    city: "Bangalore",
+    rating: 5,
+    text: "My business was having continuous losses. The Emerald stone changed my life. Now profits have doubled."
+  },
+  {
+    id: 4,
+    name: "Neha Joshi",
+    city: "Jaipur",
+    rating: 5,
+    text: "Had many health issues with no clear reason. After the Pearl stone recommendation, everything started getting better. The astrologer was very knowledgeable."
+  },
+  {
+    id: 5,
+    name: "Vikram Singh",
+    city: "Pune",
+    rating: 5,
+    text: "Earlier I bought a stone online, it didn't work at all. Got a certified stone from here and got promoted within 2 months!"
+  },
+  {
+    id: 6,
+    name: "Sunita Devi",
+    city: "Lucknow",
+    rating: 5,
+    text: "There was too much negativity at home, constant fights. After wearing Gomed stone, peace has returned. Temple-charged stone has a different effect."
+  }
+];
 
 const TestimonialsSection = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -22,16 +66,16 @@ const TestimonialsSection = () => {
             <span className="font-mono text-xs uppercase tracking-wide">Real Stories</span>
           </span>
           <h2 className="heading-1 text-[#232323]">
-            Logon Ki Real Experiences
+            Real Experiences from Real People
           </h2>
           <p className="body-medium text-[#353535] mt-4 max-w-xl mx-auto">
-            10,000+ logon ne apni life transform ki hai Humara Pandit ke saath
+            Over 10,000 people have transformed their lives with Humara Pandit
           </p>
         </div>
 
         {/* Desktop Grid */}
         <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-          {testimonials.map((testimonial, index) => (
+          {testimonials.map((testimonial) => (
             <div
               key={testimonial.id}
               className="bg-[#FFF9F2] rounded-xl p-6 border border-[#E9E1E1] hover:border-[#987D9C] transition-all hover:shadow-lg"

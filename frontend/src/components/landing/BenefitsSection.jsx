@@ -1,6 +1,44 @@
 import React from 'react';
-import { benefits } from '../../data/mock';
 import { TrendingUp, Briefcase, Heart, Shield, Eye, Sparkles } from 'lucide-react';
+
+const benefits = [
+  {
+    id: 1,
+    title: "Wealth & Money Growth",
+    description: "Powerful gemstone remedies for financial stability and growth",
+    icon: "TrendingUp"
+  },
+  {
+    id: 2,
+    title: "Career Stability",
+    description: "Exact stone guidance for job, promotion and business success",
+    icon: "Briefcase"
+  },
+  {
+    id: 3,
+    title: "Love & Marriage Fix",
+    description: "Permanent solution for relationship problems and marriage delays",
+    icon: "Heart"
+  },
+  {
+    id: 4,
+    title: "Health Protection",
+    description: "Protective gemstones for physical and mental health",
+    icon: "Shield"
+  },
+  {
+    id: 5,
+    title: "Evil Eye / Negative Energy Removal",
+    description: "Complete protection from evil eye and negative vibes",
+    icon: "Eye"
+  },
+  {
+    id: 6,
+    title: "Mental Peace & Confidence",
+    description: "Remove anxiety and stress, boost inner peace and confidence",
+    icon: "Sparkles"
+  }
+];
 
 const BenefitsSection = () => {
   const iconMap = {
@@ -30,10 +68,10 @@ const BenefitsSection = () => {
             <span className="font-mono text-xs uppercase tracking-wide">Gemstone Benefits</span>
           </span>
           <h2 className="heading-1 text-[#232323]">
-            Life Ke Har Problem Ka Solution
+            Solutions for Every Life Problem
           </h2>
           <p className="body-medium text-[#353535] mt-4 max-w-xl mx-auto">
-            Sahi gemstone se aapki zindagi ke har area mein improvement possible hai
+            The right gemstone can improve every area of your life
           </p>
         </div>
 

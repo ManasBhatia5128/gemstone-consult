@@ -1,6 +1,26 @@
 import React from 'react';
-import { bonuses } from '../../data/mock';
 import { Palette, BookOpen, Sparkles, Gift } from 'lucide-react';
+
+const bonuses = [
+  {
+    id: 1,
+    title: "Personal Lucky Colour & Number",
+    description: "Your lucky colour and number based on your birth chart that you can use in daily life",
+    value: "Worth ₹199"
+  },
+  {
+    id: 2,
+    title: "Free 7-Day Mantra Remedy Guide",
+    description: "Complete guide of powerful mantras to chant daily along with your stone",
+    value: "Worth ₹299"
+  },
+  {
+    id: 3,
+    title: "Stone Energization Ritual",
+    description: "Every stone is energized in temple with sacred rituals before delivery",
+    value: "Worth ₹499"
+  }
+];
 
 const BonusesSection = () => {
   const icons = [Palette, BookOpen, Sparkles];
@@ -15,10 +35,10 @@ const BonusesSection = () => {
             <span className="font-mono text-xs uppercase tracking-wide">Free Bonuses</span>
           </span>
           <h2 className="heading-1 text-[#232323]">
-            Consultation Ke Saath FREE Milega
+            FREE with Your Consultation
           </h2>
           <p className="body-medium text-[#353535] mt-4 max-w-xl mx-auto">
-            ₹251 ke consultation mein yeh sab extra bonuses included hain
+            All these extra bonuses are included in your ₹251 consultation
           </p>
         </div>
 
@@ -51,7 +71,7 @@ const BonusesSection = () => {
         <div className="text-center mt-10">
           <p className="body-medium text-[#353535]">
             Total Value: <span className="line-through">₹997</span>
-            <span className="font-semibold text-[#232323] ml-2">Aapko FREE milega!</span>
+            <span className="font-semibold text-[#232323] ml-2">You get it FREE!</span>
           </p>
         </div>
       </div>

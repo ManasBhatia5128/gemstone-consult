@@ -1,6 +1,23 @@
 import React from 'react';
-import { howItWorks } from '../../data/mock';
 import { FileText, Video, Package } from 'lucide-react';
+
+const howItWorks = [
+  {
+    step: 1,
+    title: "Fill Basic Details",
+    description: "Enter your name, birth date, time and place"
+  },
+  {
+    step: 2,
+    title: "Talk to Certified Astrologer",
+    description: "Get personal consultation via video call"
+  },
+  {
+    step: 3,
+    title: "Get Exact Gemstone + Remedy",
+    description: "Temple-charged stone delivered to your home with wearing guide"
+  }
+];
 
 const HowItWorksSection = () => {
   const icons = [FileText, Video, Package];
@@ -14,10 +31,10 @@ const HowItWorksSection = () => {
             <span className="font-mono text-xs uppercase tracking-wide">Simple 3-Step Process</span>
           </span>
           <h2 className="heading-1 text-[#232323]">
-            Kaise Kaam Karta Hai?
+            How Does It Work?
           </h2>
           <p className="body-medium text-[#353535] mt-4 max-w-xl mx-auto">
-            Sirf 3 simple steps mein apna exact gemstone remedy paayen
+            Get your exact gemstone remedy in just 3 simple steps
           </p>
         </div>
 
