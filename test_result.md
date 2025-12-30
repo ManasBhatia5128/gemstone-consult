@@ -242,10 +242,7 @@ metadata:
   run_ui: false
 
 test_plan:
-  current_focus:
-    - "POST /api/payments/create-order - Create Razorpay payment order"
-    - "POST /api/payments/verify - Verify Razorpay payment"
-    - "GET /api/payments/{booking_id} - Get payment status"
+  current_focus: []
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
@@ -257,3 +254,5 @@ agent_communication:
     message: "✅ BACKEND TESTING COMPLETE - All 4 booking API endpoints tested and working perfectly. Created comprehensive test suite (/app/backend_test.py) with 9 test cases covering positive and negative scenarios. All validation rules working correctly. Backend service is stable and ready for production. Success rate: 100% (9/9 tests passed)."
   - agent: "main"
     message: "Razorpay payment integration added. New endpoints: POST /api/payments/create-order, POST /api/payments/verify, GET /api/payments/{booking_id}. Please test order creation and payment status endpoints. Payment verification requires actual Razorpay signature which can only be tested with real payment flow."
+  - agent: "testing"
+    message: "✅ PAYMENT API TESTING COMPLETE - All 3 Razorpay payment endpoints tested successfully. Enhanced test suite with 5 additional payment test cases. Payment order creation works with correct amount (₹251), currency (INR), and Razorpay integration. Payment status retrieval handles both scenarios (with/without payment orders). Verification endpoint properly validates signatures. Total success rate: 100% (14/14 tests passed). Backend payment system ready for production."
