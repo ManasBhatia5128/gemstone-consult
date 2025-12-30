@@ -167,39 +167,48 @@ backend:
 
   - task: "POST /api/payments/create-order - Create Razorpay payment order"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Implemented Razorpay order creation. Creates order for ₹251 (25100 paise), stores in payment_orders collection."
+      - working: true
+        agent: "testing"
+        comment: "✅ PASSED - Payment order creation working correctly. Valid booking creates order with correct amount (25100 paise), currency (INR), returns order_id, key_id, and prefill data. Invalid booking correctly returns 404. Razorpay integration functional."
 
   - task: "POST /api/payments/verify - Verify Razorpay payment"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Implemented payment verification using HMAC signature. Updates booking status to 'paid' on success."
+      - working: true
+        agent: "testing"
+        comment: "✅ PASSED - Payment verification endpoint exists and properly handles invalid signature (returns 400). Endpoint ready for real Razorpay signature verification flow."
 
   - task: "GET /api/payments/{booking_id} - Get payment status"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Implemented endpoint to check payment status for a booking."
+      - working: true
+        agent: "testing"
+        comment: "✅ PASSED - Payment status retrieval working correctly. Returns 'created' status for bookings with payment orders, 'not_initiated' for bookings without payment. Proper booking_id validation and response format."
 
 frontend:
   - task: "Landing Page UI Components"
